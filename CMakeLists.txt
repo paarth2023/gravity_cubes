@@ -31,6 +31,8 @@ find_package(OpenGL REQUIRED)
 add_executable(${PROJECT_NAME}
     src/main.cpp
     src/renderer/Shader.cpp
+    src/renderer/Cube.cpp
+    src/renderer/Camera.cpp
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE

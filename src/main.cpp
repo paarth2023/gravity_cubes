@@ -4,9 +4,28 @@
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include "renderer/Shader.h"
+#include "renderer/Cube.h"
+#include "renderer/Camera.h"
 
 unsigned int screenWidth = 800;
 unsigned int screenHeight = 600;
+
+void keyboardInput(GLFWwindow* window, float dt)
+{
+	Camera* camera = static_cast<Camera*>(glfwGetWindowUserPointer(window));
+	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
+		camera->keyboardInput(Direction::up, dt);
+	}
+	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
+		camera->keyboardInput(Direction::down, dt);
+	}
+	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
+		camera->keyboardInput(Direction::left, dt);
+	}
+	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
+		camera->keyboardInput(Direction::right, dt);
+	}
+}
 
 int main(void)
 {
@@ -29,32 +48,34 @@ int main(void)
 		return 1;
 	}
 
-	Shader shader("assets/shaders/trial.vert", "assets/shaders/trial.frag");
+	glViewport(0, 0, screenWidth, screenHeight);
 
-	float vertices[] = {
-		-0.5f, 0.0f, 0.0f,
-		0.0f, 0.5f, 0.0f,
-		0.5f, 0.0f, 0.0f
-	};
+	Camera camera(glm::radians(45.0f), (float)screenWidth / (float)screenHeight, 0.1f, 100.0f, glm::vec3(0.0f, 0.0f, 3.0f), glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+	glfwSetWindowUserPointer(window, &camera);
 
-	GLuint vao, vbo;
-	glGenVertexArrays(1, &vao);
-	glGenBuffers(1, &vbo);
-	glBindVertexArray(vao);
-	glBindBuffer(GL_ARRAY_BUFFER, vbo);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-	glEnableVertexAttribArray(0);
-	glBindVertexArray(0);
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	Shader shader("assets/shaders/cubetrial.vert", "assets/shaders/cubetrial.frag");
+
+	Cube cube(shader, 0.2f);
+
+	glm::vec3 position(0.0f);
+
+	float prevTime = 0.0f;
+	float deltaTime = 0.0f;
+
+	glEnable(GL_DEPTH_TEST);
+	glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 
 	while (!glfwWindowShouldClose(window)) {
 		glfwPollEvents();
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+		float currTime = glfwGetTime();
+		deltaTime = currTime - prevTime;
+		prevTime = currTime;
+		keyboardInput(window, deltaTime);
 		shader.Use();
-		glBindVertexArray(vao);
-		glDrawArrays(GL_TRIANGLES, 0, 3);
+		glUniformMatrix4fv(glGetUniformLocation(shader.ID, "projection"), 1, GL_FALSE, &camera.getProjectionMatrix()[0][0]);
+		glUniformMatrix4fv(glGetUniformLocation(shader.ID, "view"), 1, GL_FALSE, &camera.getViewMatrix()[0][0]);
+		cube.Draw(position);
 		glfwSwapBuffers(window);
 	}
 	glfwTerminate();
