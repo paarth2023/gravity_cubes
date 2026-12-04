@@ -65,29 +65,53 @@ int main(void)
 	Camera camera(glm::radians(45.0f), (float)screenWidth / (float)screenHeight, 0.1f, 100.0f, glm::vec3(0.0f, 0.0f, 3.0f), glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.0f, 1.0f, 0.0f), (float)screenWidth / 2.0f, (float)screenHeight / 2.0f);
 	glfwSetWindowUserPointer(window, &camera);
 
-	Shader shader("assets/shaders/cubetrial.vert", "assets/shaders/cubetrial.frag");
+	// Init light source shader
+	Shader lightSourceShader("assets/shaders/lightsource.vert", "assets/shaders/lightsource.frag");
+	Cube lightSource(lightSourceShader, 0.775f);
+	glm::vec3 lightSourcePosition(0.0f);
 
-	Cube cube(shader, 0.2f);
+	// Init lit cube shader
+	Shader litCubeShader("assets/shaders/litcubeshader.vert", "assets/shaders/litcubeshader.frag");
+	Cube litCube(litCubeShader, 0.2f);
+	glm::vec3 litCubePosition(0.2f, 0.7f, 0.8f);
+	glm::vec3 lightColor(1.0f);
+	glm::vec3 objectColor(0.8f, 0.5f, 0.2f);
+	litCubeShader.Use();
+	glUniform3fv(glGetUniformLocation(litCubeShader.ID, "lightColor"), 1, &lightColor[0]);
+	glUniform3fv(glGetUniformLocation(litCubeShader.ID, "objectColor"), 1, &objectColor[0]);
+	glUniform3fv(glGetUniformLocation(litCubeShader.ID, "lightPos"), 1, &lightSourcePosition[0]);
 
-	glm::vec3 position(0.0f);
-
+	// Initialize values for delta time
 	float prevTime = 0.0f;
 	float deltaTime = 0.0f;
 
+	// opengl related settings
 	glEnable(GL_DEPTH_TEST);
 	glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 
 	while (!glfwWindowShouldClose(window)) {
 		glfwPollEvents();
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		float currTime = glfwGetTime();
-		deltaTime = currTime - prevTime;
-		prevTime = currTime;
+		// Delta time 
+		double currTime = glfwGetTime();
+		float frameTime = static_cast<float>(currTime);
+		deltaTime = frameTime - prevTime;
+		prevTime = frameTime;
+
+		// handle keyboard input
 		keyboardInput(window, deltaTime);
-		shader.Use();
-		glUniformMatrix4fv(glGetUniformLocation(shader.ID, "projection"), 1, GL_FALSE, &camera.getProjectionMatrix()[0][0]);
-		glUniformMatrix4fv(glGetUniformLocation(shader.ID, "view"), 1, GL_FALSE, &camera.getViewMatrix()[0][0]);
-		cube.Draw(position);
+
+		// light source cube related stuff
+		lightSourceShader.Use();
+		glUniformMatrix4fv(glGetUniformLocation(lightSourceShader.ID, "projection"), 1, GL_FALSE, &camera.getProjectionMatrix()[0][0]);
+		glUniformMatrix4fv(glGetUniformLocation(lightSourceShader.ID, "view"), 1, GL_FALSE, &camera.getViewMatrix()[0][0]);
+		lightSource.Draw(lightSourcePosition);
+
+		litCubeShader.Use();
+		glUniformMatrix4fv(glGetUniformLocation(litCubeShader.ID, "projection"), 1, GL_FALSE, &camera.getProjectionMatrix()[0][0]);
+		glUniformMatrix4fv(glGetUniformLocation(litCubeShader.ID, "view"), 1, GL_FALSE, &camera.getViewMatrix()[0][0]);
+		litCube.Draw(litCubePosition);
+
 		glfwSwapBuffers(window);
 	}
 	glfwTerminate();
