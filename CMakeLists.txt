@@ -33,6 +33,8 @@ add_executable(${PROJECT_NAME}
     src/renderer/Shader.cpp
     src/renderer/Cube.cpp
     src/renderer/Camera.cpp
+    src/physics/Body.h
+    src/physics/Gravity.cpp
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE

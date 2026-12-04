@@ -17,5 +17,5 @@ public:
 	Shader shader;
 	Cube(Shader& shader, float scaling_factor);
 	void initRenderData();
-	void Draw(glm::vec3 position);
+	void Draw(glm::vec3 position) const;
 };

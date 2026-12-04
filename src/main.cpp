@@ -6,6 +6,7 @@
 #include "renderer/Shader.h"
 #include "renderer/Cube.h"
 #include "renderer/Camera.h"
+#include "physics/Gravity.h"
 
 unsigned int screenWidth = 800;
 unsigned int screenHeight = 600;
@@ -81,9 +82,28 @@ int main(void)
 	glUniform3fv(glGetUniformLocation(litCubeShader.ID, "objectColor"), 1, &objectColor[0]);
 	glUniform3fv(glGetUniformLocation(litCubeShader.ID, "lightPos"), 1, &lightSourcePosition[0]);
 
+	std::vector<Body> bodies(2);
+    const double M = 30.0;
+    const double r = 2.0;
+    const double k = 1.0;
+    const double G = 1.0;
+	bodies[0].mass = M;
+	bodies[0].isStatic = true;
+	bodies[0].mesh = &lightSource;
+
+	bodies[1].mass = 1.0;
+	bodies[1].position = { r, 0.0, 0.0 };
+	bodies[1].velocity = { 0.0, 0.0, k * std::sqrt(G * M / r) };
+	bodies[1].mesh = &litCube;
+
+	computeAccelerations(bodies);
+
 	// Initialize values for delta time
-	float prevTime = 0.0f;
-	float deltaTime = 0.0f;
+	const double dt = 0.001;
+	double prevTime = glfwGetTime();
+	double deltaTime = 0.0;
+	double accumulator = 0.0;
+    const double timeScale = 0.15;
 
 	// opengl related settings
 	glEnable(GL_DEPTH_TEST);
@@ -94,23 +114,31 @@ int main(void)
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		// Delta time 
 		double currTime = glfwGetTime();
-		float frameTime = static_cast<float>(currTime);
-		deltaTime = frameTime - prevTime;
-		prevTime = frameTime;
+		deltaTime = currTime - prevTime;
+		prevTime = currTime;
+		accumulator += std::min(deltaTime, 0.1) * timeScale;
+
+		while (accumulator >= dt) {
+			step(bodies, dt);
+			accumulator -= dt;
+		}
 
 		// handle keyboard input
 		keyboardInput(window, deltaTime);
+
+        if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) bodies[1].isStatic = true;
+        if (glfwGetKey(window, GLFW_KEY_ENTER) == GLFW_PRESS) bodies[1].isStatic = false;
 
 		// light source cube related stuff
 		lightSourceShader.Use();
 		glUniformMatrix4fv(glGetUniformLocation(lightSourceShader.ID, "projection"), 1, GL_FALSE, &camera.getProjectionMatrix()[0][0]);
 		glUniformMatrix4fv(glGetUniformLocation(lightSourceShader.ID, "view"), 1, GL_FALSE, &camera.getViewMatrix()[0][0]);
-		lightSource.Draw(lightSourcePosition);
+		bodies[0].mesh->Draw(bodies[0].position);
 
 		litCubeShader.Use();
 		glUniformMatrix4fv(glGetUniformLocation(litCubeShader.ID, "projection"), 1, GL_FALSE, &camera.getProjectionMatrix()[0][0]);
 		glUniformMatrix4fv(glGetUniformLocation(litCubeShader.ID, "view"), 1, GL_FALSE, &camera.getViewMatrix()[0][0]);
-		litCube.Draw(litCubePosition);
+		bodies[1].mesh->Draw(bodies[1].position);
 
 		glfwSwapBuffers(window);
 	}

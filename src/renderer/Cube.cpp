@@ -78,7 +78,7 @@ void Cube::initRenderData()
 }
 
 
-void Cube::Draw(glm::vec3 position)
+void Cube::Draw(glm::vec3 position) const
 {
 	glm::mat4 model(1.0f);
 	model = glm::translate(model, position);
