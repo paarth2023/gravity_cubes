@@ -1,7 +1,7 @@
 #include "Camera.h"
 
 
-Camera::Camera(float fovy, float aspect, float near, float far, glm::vec3 cameraPos, glm::vec3 cameraFront, glm::vec3 cameraUp) : fovy(fovy), aspect(aspect), near(near), far(far), cameraPos(cameraPos), cameraFront(cameraFront), cameraUp(cameraUp)
+Camera::Camera(float fovy, float aspect, float near, float far, glm::vec3 cameraPos, glm::vec3 cameraFront, glm::vec3 cameraUp, float lastX, float lastY) : fovy(fovy), aspect(aspect), near(near), far(far), cameraPos(cameraPos), cameraFront(cameraFront), cameraUp(cameraUp), lastX(lastX), lastY(lastY)
 {
 }
 
@@ -31,4 +31,38 @@ void Camera::keyboardInput(Direction dir, float dt)
 	if (dir == Direction::left) {
 		cameraPos -= glm::normalize(glm::cross(cameraFront, cameraUp)) * speed;
 	}
+}
+
+
+void Camera::mouseInput(float xpos, float ypos)
+{
+	if (firstMouse) {
+		lastX = xpos;
+		lastY = ypos;
+		firstMouse = false;
+	}
+	float xoffset = xpos - lastX;
+	float yoffset = lastY - ypos;
+	lastX = xpos;
+	lastY = ypos;
+
+	float sensitivity = 0.05f;
+	xoffset *= sensitivity;
+	yoffset *= sensitivity;
+
+	yaw += xoffset;
+	pitch += yoffset;
+
+	if (pitch > 89.0f) {
+		pitch = 89.0f;
+	}
+	if (pitch < -89.0f) {
+		pitch = -89.0f;
+	}
+
+	glm::vec3 direction;
+	direction.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
+	direction.y = sin(glm::radians(pitch));
+	direction.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
+	cameraFront = glm::normalize(direction);
 }

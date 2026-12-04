@@ -10,6 +10,12 @@
 unsigned int screenWidth = 800;
 unsigned int screenHeight = 600;
 
+void mouseCallback(GLFWwindow* window, double xpos, double ypos)
+{
+	Camera* camera = static_cast<Camera*>(glfwGetWindowUserPointer(window));
+	camera->mouseInput((float)xpos, (float)ypos);
+}
+
 void keyboardInput(GLFWwindow* window, float dt)
 {
 	Camera* camera = static_cast<Camera*>(glfwGetWindowUserPointer(window));
@@ -24,6 +30,10 @@ void keyboardInput(GLFWwindow* window, float dt)
 	}
 	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
 		camera->keyboardInput(Direction::right, dt);
+	}
+
+	if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS) {
+		glfwSetWindowShouldClose(window, true);
 	}
 }
 
@@ -42,6 +52,8 @@ int main(void)
 		return 1;
 	}
 	glfwMakeContextCurrent(window);
+	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	glfwSetCursorPosCallback(window, mouseCallback);
 
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
 		std::cout << "Failed to init glad" << std::endl;
@@ -50,7 +62,7 @@ int main(void)
 
 	glViewport(0, 0, screenWidth, screenHeight);
 
-	Camera camera(glm::radians(45.0f), (float)screenWidth / (float)screenHeight, 0.1f, 100.0f, glm::vec3(0.0f, 0.0f, 3.0f), glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+	Camera camera(glm::radians(45.0f), (float)screenWidth / (float)screenHeight, 0.1f, 100.0f, glm::vec3(0.0f, 0.0f, 3.0f), glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.0f, 1.0f, 0.0f), (float)screenWidth / 2.0f, (float)screenHeight / 2.0f);
 	glfwSetWindowUserPointer(window, &camera);
 
 	Shader shader("assets/shaders/cubetrial.vert", "assets/shaders/cubetrial.frag");
