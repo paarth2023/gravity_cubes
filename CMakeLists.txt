@@ -4,6 +4,7 @@ project(gravity LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # GLFW
 add_subdirectory(external/glfw-3.5.1)

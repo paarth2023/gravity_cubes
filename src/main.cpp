@@ -81,6 +81,7 @@ int main(void)
 	glUniform3fv(glGetUniformLocation(litCubeShader.ID, "lightColor"), 1, &lightColor[0]);
 	glUniform3fv(glGetUniformLocation(litCubeShader.ID, "objectColor"), 1, &objectColor[0]);
 	glUniform3fv(glGetUniformLocation(litCubeShader.ID, "lightPos"), 1, &lightSourcePosition[0]);
+	glUniform3fv(glGetUniformLocation(litCubeShader.ID, "viewPos"), 1, &camera.cameraPos[0]);
 
 	std::vector<Body> bodies(2);
     const double M = 30.0;
