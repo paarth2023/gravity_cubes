@@ -83,7 +83,9 @@ void Cube::Draw(glm::vec3 position) const
 	glm::mat4 model(1.0f);
 	model = glm::translate(model, position);
 	model = glm::scale(model, glm::vec3(scaling_factor));
+	glm::mat4 transposeInverseModel = glm::transpose(glm::inverse(model));
 	glUniformMatrix4fv(glGetUniformLocation(shader.ID, "model"), 1, GL_FALSE, &model[0][0]);
+	glUniformMatrix4fv(glGetUniformLocation(shader.ID, "transposeInverseModel"), 1, GL_FALSE, &transposeInverseModel[0][0]);
 	glBindVertexArray(this->VAO);
 	glDrawArrays(GL_TRIANGLES, 0, 36);
 }

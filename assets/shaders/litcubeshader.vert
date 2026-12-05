@@ -9,9 +9,11 @@ uniform mat4 projection;
 uniform mat4 view;
 uniform mat4 model;
 
+uniform mat4 transposeInverseModel;
+
 void main()
 {
-    Normal = aNormal;
+    Normal = mat3(transposeInverseModel) * aNormal;
     FragPos = vec3(model * vec4(aPos, 1.));
     gl_Position = projection * view * model * vec4(aPos, 1.);
 }
